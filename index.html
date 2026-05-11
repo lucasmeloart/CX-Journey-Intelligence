@@ -1,0 +1,2277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CX Journey Intelligence</title>
+  <style>
+    :root {
+      --canvas: #d8dad4;
+      --paper: #fbfbf7;
+      --ink: #1d1d1d;
+      --ink-2: #111111;
+      --muted: #6d706d;
+      --line: #cfd2ca;
+      --line-dark: #3a3a38;
+      --lime: #a7ff45;
+      --lime-2: #d9ff94;
+      --cyan: #7de7ff;
+      --violet: #d7c3ff;
+      --coral: #ff8a76;
+      --amber: #ffce73;
+      --radius: 26px;
+      --radius-sm: 10px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .18);
+      --soft-shadow: 0 12px 28px rgba(0, 0, 0, .1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .5), transparent 24%),
+        radial-gradient(circle at 82% 10%, rgba(167, 255, 69, .1), transparent 22%),
+        linear-gradient(90deg, rgba(0, 0, 0, .055) 0 1px, transparent 1px 78px),
+        linear-gradient(0deg, rgba(0, 0, 0, .04) 0 1px, transparent 1px 78px),
+        var(--canvas);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .login-screen {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      color: #f8f8f4;
+      background:
+        radial-gradient(circle at 50% 78%, rgba(167, 255, 69, .18), transparent 22%),
+        radial-gradient(circle at 50% 34%, rgba(125, 231, 255, .08), transparent 34%),
+        #020303;
+    }
+
+    .login-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .42;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, .16) 1px, transparent 1.4px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+      background-size: 18px 18px, 120px 120px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 34%, black 100%);
+      animation: gridDrift 18s linear infinite;
+    }
+
+    .login-screen::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -300px;
+      width: min(980px, 88vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background:
+        radial-gradient(circle at 50% 32%, rgba(255,255,255,.35), transparent 10%),
+        radial-gradient(circle at 46% 28%, rgba(167,255,69,.24), transparent 18%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.13) 0 2px, rgba(255,255,255,.02) 2px 10px);
+      filter: blur(.2px);
+      opacity: .56;
+      animation: planetFloat 8s ease-in-out infinite;
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 72px 108px, 120px 120px; }
+    }
+
+    @keyframes planetFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(-18px) scale(1.015); }
+    }
+
+    @keyframes journeyFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    @keyframes orbitWink {
+      0%, 100% { transform: rotate(-10deg) scale(1); opacity: .42; }
+      50% { transform: rotate(8deg) scale(1.04); opacity: .72; }
+    }
+
+    .login-nav {
+      position: relative;
+      z-index: 2;
+      width: min(1160px, calc(100% - 36px));
+      margin: 0 auto;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .login-avatar {
+      width: 42px;
+      height: 42px;
+      overflow: hidden;
+      border: 1px solid rgba(167, 255, 69, .35);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 0 32px rgba(167, 255, 69, .16);
+    }
+
+    .login-avatar img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .login-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: rgba(248, 248, 244, .68);
+      font-size: 13px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .login-hero {
+      position: relative;
+      z-index: 2;
+      width: min(980px, calc(100% - 36px));
+      min-height: calc(100vh - 64px);
+      margin: 0 auto;
+      padding: 70px 0 120px;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 42px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      color: var(--lime);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+      box-shadow: 0 24px 70px rgba(0,0,0,.44), inset 0 0 0 8px rgba(125,231,255,.04);
+      font-size: 30px;
+      font-weight: 950;
+    }
+
+    .login-hero h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(44px, 8vw, 92px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .login-hero h1 span {
+      color: var(--lime);
+      text-shadow: 0 0 26px rgba(167, 255, 69, .22);
+    }
+
+    .login-hero p {
+      max-width: 660px;
+      margin: 28px 0 0;
+      color: rgba(248, 248, 244, .68);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .login-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 34px;
+    }
+
+    .launch-btn,
+    .learn-btn {
+      min-height: 46px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .launch-btn {
+      border: 0;
+      color: #0d0f0f;
+      background: #f8f8f4;
+    }
+
+    .learn-btn {
+      border: 1px solid rgba(255,255,255,.24);
+      color: #f8f8f4;
+      background: rgba(255,255,255,.04);
+    }
+
+    .login-panel {
+      width: min(780px, 100%);
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 24px;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0,0,0,.34);
+      text-align: left;
+    }
+
+    .login-panel strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #f8f8f4;
+    }
+
+    .login-panel span {
+      color: rgba(248, 248, 244, .58);
+      font-size: 13px;
+    }
+
+    .login-mini-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .login-mini-form input {
+      width: 150px;
+      min-height: 40px;
+      padding: 9px 11px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      color: #f8f8f4;
+      background: rgba(0,0,0,.36);
+      outline: none;
+    }
+
+    .login-mini-form input:focus {
+      border-color: rgba(167,255,69,.72);
+      box-shadow: 0 0 0 4px rgba(167,255,69,.12);
+    }
+
+    .login-error {
+      min-height: 18px;
+      margin-top: 10px !important;
+      color: var(--coral) !important;
+      font-size: 13px !important;
+    }
+
+    .app {
+      width: min(1440px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .side {
+      position: sticky;
+      top: 22px;
+      height: calc(100vh - 44px);
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--lime);
+      font-weight: 950;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .08);
+    }
+
+    .brand-mark.avatar-mark {
+      overflow: hidden;
+      padding: 0;
+      background: #fff;
+      border: 1px solid var(--line-dark);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .16);
+    }
+
+    .brand-mark.avatar-mark img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .brand h1 {
+      margin: 12px 0 4px;
+      font-size: 21px;
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .nav button {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: var(--ink);
+      background: transparent;
+      font-weight: 850;
+      text-align: left;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .side-note {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 18px;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .side-note span {
+      display: block;
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .side-note strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      gap: 18px;
+    }
+
+    .top-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 322px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .top-row {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 26px;
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .top-panel h1 {
+      max-width: 780px;
+      margin: 20px 0 18px;
+      font-size: clamp(40px, 7vw, 82px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .top-panel h1 span,
+    .top-panel p span {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .top-panel p {
+      max-width: 780px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .filters {
+      position: absolute;
+      top: 24px;
+      right: 26px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      max-width: none;
+      z-index: 2;
+    }
+
+    .filters > * {
+      flex: 0 0 auto;
+    }
+
+    .control,
+    .ghost-button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: #fff;
+      padding: 9px 12px;
+      font-weight: 850;
+    }
+
+    .ghost-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle {
+      min-width: 132px;
+      border-color: var(--ink);
+      justify-content: center;
+    }
+
+    .theme-toggle[aria-pressed="true"] {
+      color: var(--paper);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .journey-hero-art {
+      position: absolute;
+      right: clamp(38px, 7vw, 96px);
+      bottom: 26px;
+      z-index: 1;
+      width: clamp(170px, 19vw, 250px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .journey-hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border: 1px solid rgba(29, 29, 29, .18);
+      border-radius: 50%;
+      transform: rotate(-10deg);
+      animation: orbitWink 7s ease-in-out infinite;
+    }
+
+    .journey-hero-art::after {
+      content: "";
+      position: absolute;
+      right: 12%;
+      top: 12%;
+      width: 48px;
+      aspect-ratio: 1;
+      background: var(--lime);
+      clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+      filter: drop-shadow(0 12px 24px rgba(167, 255, 69, .34));
+      animation: journeyFloat 5.8s ease-in-out infinite reverse;
+    }
+
+    .journey-hero-icon {
+      width: 72%;
+      height: 72%;
+      background: var(--ink);
+      -webkit-mask: url("assets/journey-icon.png") center / contain no-repeat;
+      mask: url("assets/journey-icon.png") center / contain no-repeat;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .14));
+      animation: journeyFloat 5.4s ease-in-out infinite;
+    }
+
+    .journey-card {
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .insight-generator {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(270px, .74fr);
+      gap: 28px;
+      align-items: center;
+      overflow: hidden;
+      min-height: 300px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(255, 255, 255, .9), transparent 18%),
+        linear-gradient(135deg, #f2f3ef, #e9ebe5);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .insight-generator::before,
+    .insight-generator::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .insight-generator::before {
+      right: 110px;
+      top: 28px;
+      width: 130px;
+      height: 130px;
+      background: var(--lime);
+      clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+      opacity: .9;
+      transform: rotate(14deg);
+    }
+
+    .insight-generator::after {
+      right: 30px;
+      bottom: 26px;
+      width: 124px;
+      height: 124px;
+      background: #d9d9d9;
+      clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+      transform: rotate(-18deg);
+    }
+
+    .insight-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .insight-copy h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.04;
+    }
+
+    .insight-copy p {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .insight-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 20px;
+    }
+
+    .insight-input textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: vertical;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      line-height: 1.45;
+    }
+
+    .insight-input textarea:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 4px rgba(167, 255, 69, .42);
+    }
+
+    .generator-button {
+      min-height: 54px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--paper);
+      background: var(--ink);
+      font-weight: 950;
+      white-space: nowrap;
+      box-shadow: inset 0 -4px 0 rgba(255, 255, 255, .08);
+    }
+
+    .generator-art {
+      position: relative;
+      z-index: 1;
+      min-height: 230px;
+      display: grid;
+      place-items: center;
+    }
+
+    .signal-face {
+      width: 104px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 0 0 18px rgba(255, 255, 255, .6);
+      position: relative;
+    }
+
+    .signal-face::before,
+    .signal-face::after {
+      content: "";
+      position: absolute;
+      top: 34px;
+      width: 14px;
+      height: 32px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .signal-face::before {
+      left: 28px;
+    }
+
+    .signal-face::after {
+      right: 28px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      width: 260px;
+      height: 64px;
+      border: 2px solid rgba(29, 29, 29, .28);
+      border-radius: 50%;
+      transform: rotate(-7deg);
+    }
+
+    .orbit-ring:nth-child(2) {
+      width: 300px;
+      transform: rotate(8deg);
+    }
+
+    .generated-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .generated-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 158px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .generated-card::after {
+      content: "";
+      position: absolute;
+      right: -38px;
+      bottom: -42px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 18px solid rgba(167, 255, 69, .42);
+    }
+
+    .generated-card span {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .generated-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 24px;
+      line-height: 1.04;
+    }
+
+    .generated-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .mini-meter {
+      position: relative;
+      z-index: 1;
+      height: 8px;
+      margin-top: 16px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e1e4dc;
+    }
+
+    .mini-meter i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--lime), var(--cyan));
+    }
+
+    .journey-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      color: var(--paper);
+    }
+
+    .journey-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .journey-header span {
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .journey-map {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .stage {
+      min-height: 158px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 22px;
+      color: var(--paper);
+      background: #262626;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: auto 12px 12px auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .24);
+    }
+
+    .stage.active {
+      color: var(--ink);
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+
+    .stage.active::after {
+      border-color: rgba(0, 0, 0, .18);
+      background: rgba(255, 255, 255, .45);
+    }
+
+    .stage small {
+      display: block;
+      color: inherit;
+      opacity: .7;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .stage strong {
+      display: block;
+      font-size: 19px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .stage span {
+      display: block;
+      font-size: 13px;
+      opacity: .82;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .work-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .panel.pad {
+      padding: 20px;
+    }
+
+    .panel.dark {
+      color: var(--paper);
+      background: var(--ink);
+      border-color: var(--line-dark);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .panel h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.08;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .panel.dark p {
+      color: rgba(251, 251, 247, .68);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 124px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .metric.dark {
+      background: #292929;
+      border-color: rgba(255, 255, 255, .12);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .metric.dark span {
+      color: rgba(251, 251, 247, .55);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric small {
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .metric.dark small {
+      color: rgba(251, 251, 247, .66);
+    }
+
+    .signal-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr) 52px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 850;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e5e6df;
+      overflow: hidden;
+    }
+
+    .panel.dark .bar-track {
+      background: #3a3a38;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--lime), var(--cyan));
+    }
+
+    .recommendation {
+      display: grid;
+      gap: 12px;
+    }
+
+    .rec-block {
+      padding: 16px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .rec-block h4 {
+      display: inline;
+      margin: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--lime);
+      font-size: 18px;
+    }
+
+    .rec-block p {
+      margin-top: 12px;
+    }
+
+    .questions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .question-card {
+      min-height: 110px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+    }
+
+    .question-card strong {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .question-card span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .visual-card {
+      min-height: 294px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .orbit {
+      width: min(440px, 100%);
+      aspect-ratio: 1;
+    }
+
+    .case-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .case-item {
+      padding: 26px;
+      min-height: 188px;
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+      border-right: 1px solid rgba(255, 255, 255, .28);
+    }
+
+    .case-item:last-child {
+      border-right: 0;
+    }
+
+    .case-item p {
+      color: rgba(251, 251, 247, .78);
+      font-size: 14px;
+    }
+
+    .case-link {
+      color: var(--lime);
+      font-weight: 900;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      min-height: 250px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      border: 2px solid var(--ink);
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: inset 0 -8px 0 rgba(29, 29, 29, .12);
+    }
+
+    .feature-card.dark {
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: inset 0 -8px 0 rgba(255, 255, 255, .06);
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      line-height: 1.08;
+    }
+
+    .feature-tag {
+      display: grid;
+      justify-items: start;
+      gap: 4px;
+      color: var(--ink);
+      font-size: 29px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .tag-line {
+      display: block;
+      padding: 5px 8px 7px;
+      border-radius: 7px;
+      background: var(--lime);
+    }
+
+    .feature-card.dark .tag-line {
+      background: #fff;
+    }
+
+    .feature-card p {
+      max-width: 420px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .feature-card.dark p {
+      color: rgba(251, 251, 247, .72);
+    }
+
+    .feature-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 26px;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-weight: 850;
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--lime);
+      background: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .feature-card.dark .feature-icon {
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .feature-visual svg {
+      width: 100%;
+      max-width: 190px;
+      display: block;
+    }
+
+    .app.dark-mode {
+      color: #f1f5ec;
+    }
+
+    .app.dark-mode .side,
+    .app.dark-mode .top-panel,
+    .app.dark-mode .panel,
+    .app.dark-mode .generated-card,
+    .app.dark-mode .visual-card,
+    .app.dark-mode .feature-card:not(.dark) {
+      color: #f1f5ec;
+      border-color: #303a31;
+      background: linear-gradient(145deg, #171d18, #111612);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .24);
+    }
+
+    .app.dark-mode .insight-generator {
+      color: #f1f5ec;
+      border-color: #303a31;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(167, 255, 69, .12), transparent 19%),
+        linear-gradient(135deg, #171d18, #101511);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .24);
+    }
+
+    .app.dark-mode .journey-card,
+    .app.dark-mode .case-strip,
+    .app.dark-mode .feature-card.dark {
+      background: #0d110f;
+      border-color: #2d342e;
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .28);
+    }
+
+    .app.dark-mode .brand p,
+    .app.dark-mode .top-panel p,
+    .app.dark-mode .panel p,
+    .app.dark-mode .insight-copy p,
+    .app.dark-mode .generated-card p,
+    .app.dark-mode .generated-card span,
+    .app.dark-mode .metric span,
+    .app.dark-mode .metric small,
+    .app.dark-mode .bar,
+    .app.dark-mode .question-card span,
+    .app.dark-mode .feature-card p {
+      color: #a9b5a9;
+    }
+
+    .app.dark-mode .nav button {
+      color: #f1f5ec;
+    }
+
+    .app.dark-mode .nav button.active,
+    .app.dark-mode .nav button:hover {
+      color: #111612;
+      background: #f1f5ec;
+    }
+
+    .app.dark-mode .control,
+    .app.dark-mode .ghost-button,
+    .app.dark-mode .metric,
+    .app.dark-mode .rec-block,
+    .app.dark-mode .question-card,
+    .app.dark-mode .insight-input textarea {
+      color: #f1f5ec;
+      border-color: #303a31;
+      background: #0d120f;
+    }
+
+    .app.dark-mode .theme-toggle[aria-pressed="true"] {
+      color: #06110d;
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+
+    .app.dark-mode .bar-track,
+    .app.dark-mode .mini-meter {
+      background: #293029;
+    }
+
+    .app.dark-mode .stage {
+      color: #f1f5ec;
+      background: #171d18;
+      border-color: rgba(255, 255, 255, .12);
+    }
+
+    .app.dark-mode .stage.active {
+      color: #06110d;
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+
+    .app.dark-mode .side-note {
+      color: #06110d;
+      background: var(--lime);
+    }
+
+    .app.dark-mode .side-note span {
+      color: #244136;
+    }
+
+    .app.dark-mode .rec-block h4,
+    .app.dark-mode .badge,
+    .app.dark-mode .eyebrow,
+    .app.dark-mode .tag-line {
+      color: #06110d;
+    }
+
+    .app.dark-mode .signal-face {
+      background: #f1f5ec;
+      box-shadow: 0 0 0 18px rgba(167, 255, 69, .18);
+    }
+
+    .app.dark-mode .signal-face::before,
+    .app.dark-mode .signal-face::after {
+      background: #06110d;
+    }
+
+    .app.dark-mode .journey-hero-icon {
+      background: var(--lime);
+      filter: drop-shadow(0 18px 34px rgba(167, 255, 69, .16));
+    }
+
+    .app.dark-mode .journey-hero-art::before {
+      border-color: rgba(167, 255, 69, .24);
+    }
+
+    .app.dark-mode .journey-hero-art::after {
+      background: #f1f5ec;
+      filter: drop-shadow(0 12px 28px rgba(255, 255, 255, .12));
+    }
+
+    .app.dark-mode .orbit-ring {
+      border-color: rgba(241, 245, 236, .28);
+    }
+
+    .app.dark-mode #orbitViz rect {
+      fill: #151a16;
+    }
+
+    .app.dark-mode #orbitViz > circle:first-of-type {
+      stroke: #f1f5ec;
+    }
+
+    .app.dark-mode #orbitViz > circle:nth-of-type(2),
+    .app.dark-mode #orbitNodes line {
+      stroke: #465046;
+    }
+
+    .app.dark-mode #orbitNodes circle {
+      stroke: #f1f5ec;
+    }
+
+    .app.dark-mode #orbitNodes circle[fill="#1d1d1d"] {
+      fill: #f1f5ec;
+      stroke: #f1f5ec;
+    }
+
+    .app.dark-mode #orbitNodes text {
+      fill: #f1f5ec;
+      stroke: #151a16;
+    }
+
+    .app.dark-mode #orbitScore,
+    .app.dark-mode #orbitScore + text {
+      fill: #06110d;
+      stroke: none;
+    }
+
+    .app.dark-mode .feature-card:not(.dark) .feature-visual [stroke="#1d1d1d"] {
+      stroke: #f1f5ec;
+    }
+
+    .app.dark-mode .feature-card:not(.dark) .feature-visual [fill="#1d1d1d"] {
+      fill: #f1f5ec;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 340px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 950;
+      box-shadow: var(--shadow);
+      transform: translateY(120px);
+      transition: transform .22s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: relative;
+        top: 0;
+        height: auto;
+      }
+
+      .nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .side-note {
+        display: none;
+      }
+
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .generated-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-card {
+        grid-template-columns: 1fr;
+      }
+
+      .journey-hero-art {
+        right: 28px;
+        bottom: 24px;
+        width: 150px;
+        opacity: .42;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app {
+        padding: 12px;
+      }
+
+      .login-nav {
+        width: calc(100% - 24px);
+      }
+
+      .login-links {
+        display: none;
+      }
+
+      .login-hero {
+        width: calc(100% - 24px);
+        padding-top: 42px;
+      }
+
+      .login-panel,
+      .login-mini-form {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .login-mini-form input,
+      .login-mini-form button {
+        width: 100%;
+      }
+
+      .top-row,
+      .metrics,
+      .questions,
+      .insight-generator,
+      .insight-input,
+      .generated-grid,
+      .feature-grid,
+      .case-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: static;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        max-width: none;
+      }
+
+      .top-panel h1 span,
+      .top-panel p span {
+        white-space: normal;
+      }
+
+      .journey-hero-art {
+        display: none;
+      }
+
+      .top-panel {
+        min-height: auto;
+      }
+
+      .nav {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <header class="login-nav">
+      <div class="login-avatar"><img src="assets/lucas-avatar-logo.jpeg" alt="Avatar ilustrado de Lucas Melo"></div>
+      <nav class="login-links" aria-label="Links do projeto">
+        <span>Journey</span>
+        <span>Signals</span>
+        <span>UX/CX</span>
+      </nav>
+      <button id="topLaunch" class="learn-btn" type="button">Launch App</button>
+    </header>
+
+    <div class="login-hero">
+      <div class="hero-icon">&lt;/&gt;</div>
+      <h1>Mapeie jornadas como quem lê <span>sinais do futuro.</span></h1>
+      <p>CX Journey Intelligence transforma sentimento, abandono, dúvidas recorrentes e volume de contato em recomendações de UX/CX que mostram onde a experiência quebra e como reconstruir o caminho.</p>
+
+      <div class="login-actions">
+        <button id="heroLaunch" class="launch-btn" type="button">Launch App</button>
+        <button id="learnMore" class="learn-btn" type="button">Learn More</button>
+      </div>
+
+      <form id="loginForm" class="login-panel">
+        <div>
+          <strong>Demo interativa por Lucas Melo</strong>
+          <span>Use o acesso do laboratório ou lance o app direto. Login: journey@cx.lab / cx123</span>
+          <p id="loginError" class="login-error" aria-live="polite"></p>
+        </div>
+        <div class="login-mini-form">
+          <input id="loginEmail" type="email" placeholder="journey@cx.lab" autocomplete="email">
+          <input id="loginPassword" type="password" placeholder="cx123" autocomplete="current-password">
+          <button class="launch-btn" type="submit">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app hidden">
+    <aside class="side">
+      <div class="brand">
+        <div class="brand-mark avatar-mark">
+          <img src="assets/lucas-avatar-logo.jpeg" alt="Avatar ilustrado de Lucas Melo">
+        </div>
+        <h1>Journey Intelligence</h1>
+        <p>Mapa analítico de fricção, sentimento e oportunidades na jornada do cliente.</p>
+      </div>
+
+      <nav class="nav" aria-label="Etapas da jornada">
+        <button class="active" data-stage="descoberta">Descoberta <span>01</span></button>
+        <button data-stage="compra">Compra <span>02</span></button>
+        <button data-stage="entrega">Entrega <span>03</span></button>
+        <button data-stage="suporte">Suporte <span>04</span></button>
+        <button data-stage="troca">Troca <span>05</span></button>
+        <button data-stage="retencao">Retenção <span>06</span></button>
+      </nav>
+
+      <div class="side-note">
+        <span>Health score</span>
+        <strong id="sideScore">72%</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="top-panel">
+        <div class="top-row">
+          <div>
+            <span class="eyebrow">CX Journey</span>
+            <h1><span>Inteligência</span><span>da Jornada</span></h1>
+            <p><span>Um painel para mapear etapas, detectar fricções e transformar</span><span>dados de CX em recomendações claras de UX</span></p>
+          </div>
+          <div class="filters">
+            <select id="segmentFilter" class="control" aria-label="Segmento">
+              <option value="ecommerce">E-commerce</option>
+              <option value="marketplace">Marketplace</option>
+              <option value="saas">SaaS</option>
+            </select>
+            <select id="periodFilter" class="control" aria-label="Período">
+              <option value="week">Semana</option>
+              <option value="month" selected>Mês</option>
+              <option value="quarter">Trimestre</option>
+            </select>
+            <button id="copyInsight" class="ghost-button" type="button">Copiar insight ↗</button>
+            <button id="themeToggle" class="ghost-button theme-toggle" type="button" aria-pressed="false">Modo escuro ◐</button>
+            <button id="backLanding" class="ghost-button" type="button">Voltar ao início ↩</button>
+          </div>
+        </div>
+        <div class="journey-hero-art" aria-hidden="true">
+          <span class="journey-hero-icon"></span>
+        </div>
+      </section>
+
+      <section class="journey-card">
+        <div class="journey-header">
+          <div>
+            <span>Mapa ativo</span>
+            <h3>Etapas com sinais de sentimento, abandono e contato</h3>
+          </div>
+          <span id="activeLabel">Descoberta selecionada</span>
+        </div>
+        <div id="journeyMap" class="journey-map"></div>
+      </section>
+
+      <section class="work-grid">
+        <div class="work-stack">
+          <section class="panel pad">
+            <div class="panel-head">
+              <div>
+                <h3 id="stageTitle">Descoberta</h3>
+                <p id="stageSubtitle">Onde o cliente entende a proposta e decide se continua.</p>
+              </div>
+              <span id="stageBadge" class="badge">atenção média</span>
+            </div>
+            <div id="metrics" class="metrics"></div>
+            <div id="signals" class="signal-row"></div>
+          </section>
+
+          <section class="visual-card">
+            <svg id="orbitViz" class="orbit" viewBox="0 0 520 520" role="img" aria-label="Visualização radial de experiência">
+              <rect width="520" height="520" fill="#ffffff"/>
+              <circle cx="260" cy="260" r="190" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+              <circle cx="260" cy="260" r="126" fill="none" stroke="#d5d8d0" stroke-width="2" stroke-dasharray="8 10"/>
+              <g id="orbitNodes"></g>
+              <circle cx="260" cy="260" r="64" fill="#a7ff45" stroke="#1d1d1d" stroke-width="3"/>
+              <text x="260" y="252" text-anchor="middle" font-size="28" font-weight="900" fill="#1d1d1d" id="orbitScore">72%</text>
+              <text x="260" y="280" text-anchor="middle" font-size="12" font-weight="800" fill="#1d1d1d">CX HEALTH</text>
+            </svg>
+          </section>
+        </div>
+
+        <aside class="panel pad">
+          <div class="panel-head">
+            <div>
+              <h3>Recomendação UX/CX</h3>
+              <p>Leitura gerada a partir da etapa selecionada e dos sinais comportamentais.</p>
+            </div>
+            <span class="badge" id="impactBadge">+12% impacto</span>
+          </div>
+          <div id="recommendation" class="recommendation"></div>
+        </aside>
+      </section>
+
+      <section class="insight-generator" aria-labelledby="generatorTitle">
+        <div class="insight-copy">
+          <h3 id="generatorTitle">Cole sinais da jornada. Eu devolvo leitura de CX.</h3>
+          <p>Use feedbacks, dúvidas, reclamações ou trechos de atendimento para transformar ruído em tema dominante, emoção provável, risco de fricção e próxima ação.</p>
+          <div class="insight-input">
+            <textarea id="journeyInput" aria-label="Texto para gerar insights da jornada" placeholder="Ex: clientes perguntam muito sobre prazo de entrega, ficam inseguros no pagamento e procuram atendimento para entender o status do pedido."></textarea>
+            <button id="generateInsight" class="generator-button" type="button">Gerar leitura</button>
+          </div>
+        </div>
+        <div class="generator-art" aria-hidden="true">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring"></div>
+          <div class="signal-face"></div>
+        </div>
+      </section>
+
+      <section id="generatedCards" class="generated-grid" aria-label="Insights gerados pela leitura da jornada"></section>
+
+      <section class="panel pad">
+        <div class="panel-head">
+          <div>
+            <h3>Dúvidas recorrentes</h3>
+            <p>Entradas simuladas de atendimento que ajudam a explicar a fricção da etapa.</p>
+          </div>
+          <span class="badge">voz do cliente</span>
+        </div>
+        <div id="questions" class="questions"></div>
+      </section>
+
+      <section class="feature-grid" aria-label="Funções do CX Journey Intelligence">
+        <article class="feature-card">
+          <div>
+            <h3><span class="feature-tag"><span class="tag-line">Radar de</span><span class="tag-line">fricção</span></span></h3>
+            <p>Identifica onde a jornada perde clareza e mostra qual microinteração merece atenção primeiro.</p>
+            <button class="feature-action" data-stage-jump="suporte" type="button"><span class="feature-icon">↗</span>Ver etapa crítica</button>
+          </div>
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 150">
+              <path d="M26 118 C66 82 82 96 118 54 C146 22 168 34 194 18" fill="none" stroke="#1d1d1d" stroke-width="4"/>
+              <circle cx="118" cy="54" r="30" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+              <path d="M138 76 L168 108" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round"/>
+              <path d="M36 32 L42 44 L54 50 L42 56 L36 68 L30 56 L18 50 L30 44 Z" fill="#a7ff45"/>
+              <circle cx="190" cy="108" r="13" fill="#1d1d1d"/>
+              <circle cx="64" cy="96" r="8" fill="#1d1d1d"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card dark">
+          <div>
+            <h3><span class="feature-tag"><span class="tag-line">Pulse de</span><span class="tag-line">sentimento</span></span></h3>
+            <p>Compara humor, esforço e abandono para separar problema emocional de problema operacional.</p>
+            <button class="feature-action" data-stage-jump="descoberta" type="button"><span class="feature-icon">↗</span>Abrir leitura</button>
+          </div>
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 150">
+              <rect x="34" y="28" width="150" height="94" rx="9" fill="#fff"/>
+              <path d="M48 86 H76 L88 56 L102 108 L116 74 L132 88 H170" fill="none" stroke="#1d1d1d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="58" cy="48" r="5" fill="#1d1d1d"/>
+              <circle cx="76" cy="48" r="5" fill="#1d1d1d"/>
+              <path d="M146 34 L153 48 L168 54 L153 60 L146 74 L139 60 L124 54 L139 48 Z" fill="#a7ff45"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card dark">
+          <div>
+            <h3><span class="feature-tag"><span class="tag-line">Voz do</span><span class="tag-line">cliente</span></span></h3>
+            <p>Agrupa dúvidas recorrentes e transforma frases soltas em hipóteses claras para UX writing e CX.</p>
+            <button class="feature-action" data-stage-jump="troca" type="button"><span class="feature-icon">↗</span>Ler sinais</button>
+          </div>
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 150">
+              <rect x="42" y="38" width="112" height="72" rx="10" fill="#fff"/>
+              <path d="M72 110 L58 132 L102 110" fill="#fff"/>
+              <circle cx="74" cy="72" r="6" fill="#1d1d1d"/>
+              <circle cx="100" cy="72" r="6" fill="#1d1d1d"/>
+              <circle cx="126" cy="72" r="6" fill="#1d1d1d"/>
+              <rect x="132" y="20" width="44" height="36" rx="8" fill="#a7ff45"/>
+              <path d="M144 56 L134 70 L160 56" fill="#a7ff45"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div>
+            <h3><span class="feature-tag"><span class="tag-line">Loop de</span><span class="tag-line">retenção</span></span></h3>
+            <p>Mostra quais ajustes reduzem esforço, aumentam confiança e dão motivo para a pessoa continuar.</p>
+            <button class="feature-action" data-stage-jump="retencao" type="button"><span class="feature-icon">↗</span>Ativar loop</button>
+          </div>
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 150">
+              <path d="M56 78 C56 42 92 28 120 46" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"/>
+              <path d="M120 46 L104 48 L112 32" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M164 72 C170 110 130 132 96 112" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"/>
+              <path d="M96 112 L112 110 L104 126" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="110" cy="80" r="28" fill="#a7ff45" stroke="#1d1d1d" stroke-width="4"/>
+              <path d="M186 34 L192 46 L204 52 L192 58 L186 70 L180 58 L168 52 L180 46 Z" fill="#1d1d1d"/>
+            </svg>
+          </div>
+        </article>
+      </section>
+
+      <section class="case-strip">
+        <article class="case-item">
+          <p>Quando abandono e contato sobem juntos, o problema quase nunca é só operacional. Normalmente existe uma promessa, regra ou microcopy desalinhada.</p>
+          <span class="case-link">Sinal de fricção ↗</span>
+        </article>
+        <article class="case-item">
+          <p>O mapa mostra onde melhorar interface, comunicação e fluxo antes que o cliente precise procurar atendimento humano.</p>
+          <span class="case-link">Oportunidade UX ↗</span>
+        </article>
+        <article class="case-item">
+          <p>A recomendação transforma leitura analítica em ação prática: mudar o quê, por quê e com qual impacto esperado.</p>
+          <span class="case-link">Decisão CX ↗</span>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const data = {
+      descoberta: {
+        order: "01",
+        title: "Descoberta",
+        subtitle: "Onde o cliente entende a proposta e decide se continua.",
+        health: 76,
+        sentiment: 72,
+        abandonment: 18,
+        contact: 1120,
+        nps: 48,
+        csat: 82,
+        doubts: 34,
+        risk: "atenção média",
+        impact: "+9%",
+        why: "A proposta é entendida, mas parte dos clientes ainda compara opções e volta com dúvidas básicas.",
+        change: "Criar uma primeira dobra mais objetiva, com benefício principal, prova rápida e caminho claro para comparar soluções.",
+        expected: "Reduzir dúvidas iniciais e aumentar continuidade para a etapa de compra.",
+        questions: [
+          ["O que exatamente está incluso?", "volume alto"],
+          ["Qual é a diferença entre os planos?", "comparação"],
+          ["Tem exemplo real de uso?", "prova social"],
+          ["Quanto tempo demora para começar?", "expectativa"]
+        ]
+      },
+      compra: {
+        order: "02",
+        title: "Compra",
+        subtitle: "Momento em que intenção vira decisão, carrinho ou contratação.",
+        health: 64,
+        sentiment: 58,
+        abandonment: 34,
+        contact: 1840,
+        nps: 31,
+        csat: 71,
+        doubts: 47,
+        risk: "fricção alta",
+        impact: "+16%",
+        why: "A queda aparece quando preço, prazo e segurança ficam espalhados em pontos diferentes da tela.",
+        change: "Agrupar preço final, prazo, garantia e CTA em um bloco fixo de decisão, com linguagem direta e sem ruído.",
+        expected: "Diminuir abandono e reduzir contatos sobre cobrança, prazo e confirmação.",
+        questions: [
+          ["Esse valor já é o final?", "preço"],
+          ["Posso cancelar depois?", "segurança"],
+          ["O pagamento foi aprovado?", "confirmação"],
+          ["Qual prazo real?", "prazo"]
+        ]
+      },
+      entrega: {
+        order: "03",
+        title: "Entrega",
+        subtitle: "A etapa que mais testa confiança, previsibilidade e comunicação.",
+        health: 52,
+        sentiment: 41,
+        abandonment: 29,
+        contact: 3120,
+        nps: 18,
+        csat: 62,
+        doubts: 66,
+        risk: "ponto crítico",
+        impact: "+21%",
+        why: "O cliente não sente controle quando a comunicação de status é vaga ou chega tarde.",
+        change: "Criar status em linguagem simples, previsão visível, histórico de movimentação e mensagem proativa em caso de atraso.",
+        expected: "Reduzir contatos repetidos e recuperar confiança durante a espera.",
+        questions: [
+          ["Meu pedido está parado?", "ansiedade"],
+          ["A previsão mudou?", "prazo"],
+          ["Por que atrasou?", "explicação"],
+          ["Preciso falar com alguém?", "handoff"]
+        ]
+      },
+      suporte: {
+        order: "04",
+        title: "Suporte",
+        subtitle: "Onde a experiência precisa resolver sem parecer labirinto.",
+        health: 58,
+        sentiment: 46,
+        abandonment: 24,
+        contact: 2780,
+        nps: 22,
+        csat: 68,
+        doubts: 71,
+        risk: "fricção alta",
+        impact: "+18%",
+        why: "O cliente chega com urgência e encontra opções genéricas demais antes de chegar na solução.",
+        change: "Reorganizar categorias por intenção real, reduzir passos e mostrar resumo antes de transferir para atendimento.",
+        expected: "Aumentar resolução assistida e reduzir repetição de contexto.",
+        questions: [
+          ["Onde resolvo meu problema?", "navegação"],
+          ["Já expliquei isso antes?", "repetição"],
+          ["Tem atendente?", "ansiedade"],
+          ["Qual opção escolho?", "intenção"]
+        ]
+      },
+      troca: {
+        order: "05",
+        title: "Troca",
+        subtitle: "Fluxo sensível, cheio de regra e risco de quebra de expectativa.",
+        health: 61,
+        sentiment: 49,
+        abandonment: 31,
+        contact: 1960,
+        nps: 25,
+        csat: 65,
+        doubts: 59,
+        risk: "fricção alta",
+        impact: "+14%",
+        why: "Regras de troca aparecem tarde e em linguagem pouco escaneável.",
+        change: "Separar elegibilidade, prazo, coleta e reembolso em cards curtos com exemplos por cenário.",
+        expected: "Aumentar entendimento e reduzir contatos sobre política.",
+        questions: [
+          ["Meu produto pode trocar?", "elegibilidade"],
+          ["Quanto tempo leva?", "prazo"],
+          ["Quem paga o frete?", "regra"],
+          ["Recebo dinheiro ou crédito?", "reembolso"]
+        ]
+      },
+      retencao: {
+        order: "06",
+        title: "Retenção",
+        subtitle: "Momento de recuperar valor percebido e evitar churn silencioso.",
+        health: 69,
+        sentiment: 63,
+        abandonment: 21,
+        contact: 920,
+        nps: 37,
+        csat: 74,
+        doubts: 28,
+        risk: "atenção média",
+        impact: "+11%",
+        why: "Sinais de saída aparecem antes do cancelamento, mas ainda não viram intervenção de experiência.",
+        change: "Criar gatilhos por comportamento: baixa frequência, dúvidas repetidas e queda de satisfação.",
+        expected: "Antecipar churn e aumentar recuperação por mensagem contextual.",
+        questions: [
+          ["Ainda vale a pena para mim?", "valor"],
+          ["Como pauso?", "cancelamento"],
+          ["Tem plano menor?", "alternativa"],
+          ["O que eu estou usando?", "percepção"]
+        ]
+      }
+    };
+
+    const state = {
+      stage: "descoberta",
+      segment: "ecommerce",
+      period: "month"
+    };
+
+    const qs = (selector, parent = document) => parent.querySelector(selector);
+    const qsa = (selector, parent = document) => [...parent.querySelectorAll(selector)];
+
+    document.addEventListener("DOMContentLoaded", init);
+
+    function init() {
+      renderAll();
+      bind();
+      if (localStorage.getItem("cxji_session") === "true") {
+        showApp();
+      }
+    }
+
+    function bind() {
+      qs("#loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const email = qs("#loginEmail").value.trim().toLowerCase();
+        const password = qs("#loginPassword").value;
+        if ((email === "journey@cx.lab" && password === "cx123") || (!email && !password)) {
+          localStorage.setItem("cxji_session", "true");
+          showApp();
+          toast("Bem-vindo ao mapa de inteligência da jornada.");
+        } else {
+          qs("#loginError").textContent = "Acesso inválido para esta demo.";
+        }
+      });
+
+      qs("#heroLaunch").addEventListener("click", () => {
+        localStorage.setItem("cxji_session", "true");
+        showApp();
+        toast("App lançado.");
+      });
+
+      qs("#topLaunch").addEventListener("click", () => {
+        localStorage.setItem("cxji_session", "true");
+        showApp();
+        toast("App lançado.");
+      });
+
+      qs("#learnMore").addEventListener("click", () => {
+        qs("#loginForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      qs("#backLanding").addEventListener("click", () => {
+        localStorage.removeItem("cxji_session");
+        qs("#appShell").classList.add("hidden");
+        qs("#loginScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      qs("#themeToggle").addEventListener("click", () => {
+        const nextTheme = qs("#appShell").classList.contains("dark-mode") ? "light" : "dark";
+        applyTheme(nextTheme);
+        toast(nextTheme === "dark" ? "Modo escuro ativado." : "Modo claro ativado.");
+      });
+
+      qs("#generateInsight").addEventListener("click", () => updateGeneratedInsights());
+
+      qs("#journeyInput").addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.key === "Enter") {
+          updateGeneratedInsights();
+        }
+      });
+
+      qsa("[data-stage-jump]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.stage = button.dataset.stageJump;
+          renderAll();
+          qs(".journey-card").scrollIntoView({ behavior: "smooth", block: "start" });
+          toast("Etapa destacada no mapa.");
+        });
+      });
+
+      qsa("[data-stage]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.stage = button.dataset.stage;
+          renderAll();
+        });
+      });
+
+      qs("#segmentFilter").addEventListener("change", (event) => {
+        state.segment = event.target.value;
+        toast(`Segmento alterado para ${event.target.options[event.target.selectedIndex].text}.`);
+        renderAll();
+      });
+
+      qs("#periodFilter").addEventListener("change", (event) => {
+        state.period = event.target.value;
+        toast("Período atualizado.");
+        renderAll();
+      });
+
+      qs("#copyInsight").addEventListener("click", async () => {
+        const item = data[state.stage];
+        const text = `${item.title}: mudar ${item.change} Motivo: ${item.why} Impacto esperado: ${item.expected}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("Insight copiado.");
+        } catch {
+          toast("Insight pronto para copiar.");
+        }
+      });
+
+      applyTheme(localStorage.getItem("cxji_theme") || "light", true);
+      updateGeneratedInsights(true);
+    }
+
+    function showApp() {
+      qs("#loginScreen").classList.add("hidden");
+      qs("#appShell").classList.remove("hidden");
+    }
+
+    function renderAll() {
+      const item = data[state.stage];
+      renderNav();
+      renderJourneyMap();
+      renderStage(item);
+      renderOrbit();
+      qs("#activeLabel").textContent = `${item.title} selecionada`;
+      qs("#sideScore").textContent = `${adjust(item.health)}%`;
+      updateGeneratedInsights(true);
+    }
+
+    function applyTheme(theme, silent = false) {
+      const isDark = theme === "dark";
+      const app = qs("#appShell");
+      const button = qs("#themeToggle");
+      app.classList.toggle("dark-mode", isDark);
+      button.setAttribute("aria-pressed", String(isDark));
+      button.textContent = isDark ? "Modo claro ☼" : "Modo escuro ◐";
+      localStorage.setItem("cxji_theme", isDark ? "dark" : "light");
+      if (!silent) renderOrbit();
+    }
+
+    function renderNav() {
+      qsa(".nav button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.stage === state.stage);
+      });
+    }
+
+    function renderJourneyMap() {
+      qs("#journeyMap").innerHTML = Object.entries(data).map(([key, item]) => `
+        <button class="stage ${key === state.stage ? "active" : ""}" data-stage="${key}" type="button">
+          <small>${item.order}</small>
+          <strong>${item.title}</strong>
+          <span>${adjust(item.health)}% health • ${adjust(item.abandonment)}% abandono</span>
+        </button>
+      `).join("");
+
+      qsa("#journeyMap [data-stage]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.stage = button.dataset.stage;
+          renderAll();
+        });
+      });
+    }
+
+    function renderStage(item) {
+      qs("#stageTitle").textContent = item.title;
+      qs("#stageSubtitle").textContent = item.subtitle;
+      qs("#stageBadge").textContent = item.risk;
+      qs("#impactBadge").textContent = `${item.impact} impacto`;
+      qs("#metrics").innerHTML = `
+        ${metric("Sentimento", `${adjust(item.sentiment)}%`, "leitura emocional")}
+        ${metric("Abandono", `${adjust(item.abandonment)}%`, "queda na etapa")}
+        ${metric("NPS", item.nps, "sinal de lealdade")}
+        ${metric("CSAT", `${adjust(item.csat)}%`, "satisfação")}
+      `;
+      qs("#signals").innerHTML = `
+        ${bar("Volume contato", normalized(item.contact, 3500), formatNumber(adjust(item.contact)))}
+        ${bar("Dúvidas", adjust(item.doubts), `${adjust(item.doubts)}%`)}
+        ${bar("Sentimento", adjust(item.sentiment), `${adjust(item.sentiment)}%`)}
+        ${bar("Risco inverso", 100 - adjust(item.abandonment), `${100 - adjust(item.abandonment)}%`)}
+      `;
+      qs("#recommendation").innerHTML = `
+        ${rec("O que mudar", item.change)}
+        ${rec("Por que mudar", item.why)}
+        ${rec("Impacto esperado", item.expected)}
+      `;
+      qs("#questions").innerHTML = item.questions.map(([question, tag]) => `
+        <article class="question-card">
+          <strong>${question}</strong>
+          <span>${tag}</span>
+        </article>
+      `).join("");
+    }
+
+    function renderOrbit() {
+      const active = data[state.stage];
+      const entries = Object.entries(data);
+      const cx = 260;
+      const cy = 260;
+      const radius = 190;
+      qs("#orbitScore").textContent = `${adjust(active.health)}%`;
+      qs("#orbitNodes").innerHTML = entries.map(([key, item], index) => {
+        const angle = (-90 + index * (360 / entries.length)) * Math.PI / 180;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const x = cx + dx * radius;
+        const y = cy + dy * radius;
+        const size = key === state.stage ? 28 : 18;
+        const fill = key === state.stage ? "#1d1d1d" : colorFor(item.health);
+        const lineStart = 76;
+        const lineEnd = size + 6;
+        const labelGap = size + 24;
+        const labelX = Math.max(78, Math.min(442, x + dx * labelGap));
+        const labelY = y + dy * labelGap;
+        const anchor = Math.abs(dx) < .25 ? "middle" : dx > 0 ? "start" : "end";
+        return `
+          <line x1="${cx + dx * lineStart}" y1="${cy + dy * lineStart}" x2="${x - dx * lineEnd}" y2="${y - dy * lineEnd}" stroke="#d5d8d0" stroke-width="2"/>
+          <circle cx="${x}" cy="${y}" r="${size}" fill="${fill}" stroke="#1d1d1d" stroke-width="3"/>
+          <text x="${labelX}" y="${labelY}" text-anchor="${anchor}" dominant-baseline="middle" font-size="13" font-weight="900" fill="#1d1d1d" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${item.title}</text>
+        `;
+      }).join("");
+    }
+
+    function updateGeneratedInsights(silent = false) {
+      const text = qs("#journeyInput").value;
+      renderGeneratedCards(analyzeJourneyText(text));
+      if (!silent) {
+        toast(text.trim() ? "Leitura da jornada atualizada." : "Cards calibrados com a etapa ativa.");
+      }
+    }
+
+    function analyzeJourneyText(text) {
+      const source = text.trim();
+      const lower = source.toLowerCase();
+      const rules = [
+        { stage: "descoberta", keywords: ["descobrir", "conhecer", "comparar", "opção", "benefício", "proposta"] },
+        { stage: "compra", keywords: ["compra", "pagamento", "checkout", "pix", "cartão", "preço", "valor"] },
+        { stage: "entrega", keywords: ["entrega", "atraso", "prazo", "rastreamento", "transportadora", "pedido"] },
+        { stage: "suporte", keywords: ["suporte", "atendente", "chat", "resposta", "humano", "fila", "protocolo"] },
+        { stage: "troca", keywords: ["troca", "devolução", "reembolso", "defeito", "garantia", "arrependimento"] },
+        { stage: "retencao", keywords: ["voltar", "recorrência", "cancelar", "renovar", "fidelidade", "retenção"] }
+      ];
+      const scored = rules.map((rule) => ({
+        stage: rule.stage,
+        score: rule.keywords.reduce((total, keyword) => total + (lower.includes(keyword) ? 1 : 0), 0)
+      })).sort((a, b) => b.score - a.score);
+      const stageKey = scored[0].score > 0 ? scored[0].stage : state.stage;
+      const item = data[stageKey];
+      const urgency = /(urgente|cancelar|reclama|raiva|demora|atras|erro|problema)/.test(lower);
+      const doubt = /(dúvida|duvida|não entendi|nao entendi|como faço|como faco|onde)/.test(lower);
+      const emotion = urgency ? "frustração" : doubt ? "dúvida" : /(preço|valor|comparar|opção|opcao)/.test(lower) ? "comparação" : /(prazo|status|pedido|entrega)/.test(lower) ? "ansiedade" : "curiosidade guiada";
+      const actionByStage = {
+        descoberta: "clarear promessa",
+        compra: "reduzir esforço",
+        entrega: "antecipar status",
+        suporte: "encurtar resposta",
+        troca: "simplificar regra",
+        retencao: "reforçar valor"
+      };
+      const words = source ? source.split(/\s+/).length : 0;
+      const risk = Math.max(24, Math.min(96, adjust(item.abandonment) + scored[0].score * 9 + (urgency ? 18 : 0) + Math.min(words, 40)));
+      return [
+        {
+          label: "Tema dominante",
+          value: item.title,
+          body: `A leitura aponta mais força em ${item.subtitle.toLowerCase()}`,
+          level: adjust(item.health)
+        },
+        {
+          label: "Emoção provável",
+          value: emotion,
+          body: urgency ? "O texto carrega tensão e pede resposta direta, clara e sem rodeio." : "O sinal pede orientação simples, humana e com próximo passo visível.",
+          level: urgency ? 88 : 64
+        },
+        {
+          label: "Risco de fricção",
+          value: `${risk}%`,
+          body: "Quanto maior o risco, maior a chance de contato humano, abandono ou retrabalho.",
+          level: risk
+        },
+        {
+          label: "Próxima ação",
+          value: actionByStage[stageKey],
+          body: item.change,
+          level: Math.max(36, Math.min(100, risk - 8))
+        }
+      ];
+    }
+
+    function renderGeneratedCards(cards) {
+      qs("#generatedCards").innerHTML = cards.map((card) => `
+        <article class="generated-card">
+          <span>${card.label}</span>
+          <strong>${card.value}</strong>
+          <p>${card.body}</p>
+          <div class="mini-meter" aria-hidden="true"><i style="width:${card.level}%"></i></div>
+        </article>
+      `).join("");
+    }
+
+    function metric(label, value, helper) {
+      return `<article class="metric"><span>${label}</span><strong>${value}</strong><small>${helper}</small></article>`;
+    }
+
+    function bar(label, value, display) {
+      return `<div class="bar"><span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, Math.min(100, value))}%"></div></div><strong>${display}</strong></div>`;
+    }
+
+    function rec(title, copy) {
+      return `<article class="rec-block"><h4>${title}</h4><p>${copy}</p></article>`;
+    }
+
+    function colorFor(value) {
+      if (value < 58) return "#ff8a76";
+      if (value < 68) return "#ffce73";
+      return "#a7ff45";
+    }
+
+    function adjust(value) {
+      const segmentFactor = { ecommerce: 1, marketplace: .94, saas: 1.06 }[state.segment] || 1;
+      const periodFactor = { week: .96, month: 1, quarter: 1.04 }[state.period] || 1;
+      if (value > 800) return Math.round(value * segmentFactor * periodFactor);
+      return Math.max(0, Math.min(100, Math.round(value * segmentFactor * periodFactor)));
+    }
+
+    function normalized(value, max) {
+      return Math.round((adjust(value) / max) * 100);
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat("pt-BR").format(value);
+    }
+
+    function toast(message) {
+      const el = qs("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      window.clearTimeout(window.toastTimer);
+      window.toastTimer = window.setTimeout(() => el.classList.remove("show"), 2400);
+    }
+  </script>
+</body>
+</html>
